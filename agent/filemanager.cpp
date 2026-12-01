@@ -66,6 +66,9 @@ bool FileManager::loadBooksFromFile(Library& library) {
     string line;
     int count = 0;
     while (getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back(); // fins de ligne CRLF (fichiers édités sous Windows)
+        }
         if (!line.empty()) {
             Book book;
             book.fromFileFormat(line);
@@ -90,6 +93,9 @@ bool FileManager::loadUsersFromFile(Library& library) {
     string line;
     int count = 0;
     while (getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back(); // fins de ligne CRLF (fichiers édités sous Windows)
+        }
         if (!line.empty()) {
             User user;
             user.fromFileFormat(line);
