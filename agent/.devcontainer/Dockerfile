@@ -19,4 +19,9 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     zstd \
     fonts-noto-color-emoji fonts-noto-core fonts-dejavu-core fonts-noto-extra
 
+# Interface graphique Python : customTkinter (+ en-tetes Python pour pybind11)
+RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
+    && apt-get -y install --no-install-recommends python3-dev python3-pip \
+    && pip3 install --no-cache-dir --break-system-packages customtkinter
+
 # ajouter installation ollama et opencode
