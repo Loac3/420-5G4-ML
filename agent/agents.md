@@ -1,52 +1,77 @@
-# 🛠️ Agent Project Guide: C++ Library
+# 🛠️ Agent Project Guide : Bibliothèque C++ & GUI Python
 
-This file details the structure, build process, and usage of the C++ component located in the `agent/` directory.
+Résumé de l'état du projet, tenu à jour au fil des sessions d'assistance IA
+(voir `chatsLogs/`). À relire avant chaque session et à mettre à jour à chaque
+commit important.
 
-## 🎯 Project Goal
+## 🎯 Objectif du projet
 
-The primary purpose of this project is to provide a robust, compiled utility (named `bibliotheque`) capable of interacting with specific data files (`books.txt`, `users.txt`) provided within the project's data directory.
+* **Base (TP C++)** : utilitaire compilé `bibliotheque` gérant une bibliothèque
+  personnelle à partir de `books.txt` et `users.txt` (`data/`).
+* **Partie 3 (LLM agentique)** : remplacer l'interface en ligne de commande par
+  une **interface graphique Python (customTkinter)** branchée sur la logique
+  C++ existante via une interface **pybind11**.
 
-## 🏗️ Technology Stack
+## 🏗️ Technologies
 
-*   **Language:** C++
-*   **Build System:** CMake
-*   **Environment:** Designed to run within a VSCode Dev Container configured for C++.
+* **C++17** — logique métier (`library.cpp`, `book.cpp`, `user.cpp`, `filemanager.cpp`)
+* **pybind11** — `bindings.cpp` expose `Book`, `User`, `Library`, `FileManager` à Python
+* **Python 3 + customTkinter** — interface graphique (`gui/main.py`)
+* **CMake** — construit les deux cibles
+* **Dev container VS Code** — `.devcontainer/` (outils C++, Python, customTkinter)
 
-## ⚙️ Build and Compilation
-
-The project must be compiled before use. The standard procedure using CMake is as follows:
-
-1.  Navigate to the project root and create a build directory:
-    ```bash
-    $ mkdir build
-    ```
-2.  Change into the build directory:
-    ```bash
-    $ cd build
-    ```
-3.  Configure the build using CMake:
-    ```bash
-    $ cmake ..
-    ```
-4.  Compile the project:
-    ```bash
-    $ make
-    ```
-
-## 📂 Data and Usage
-
-The application relies on data located in the `agent/data/` subdirectory. This data includes `books.txt` and `users.txt`.
-
-To test the code, you must invoke the compiled executable (`bibliotheque`) and explicitly provide the path to this data directory:
+## ⚙️ Compilation
 
 ```bash
-./bibliotheque -d <path_to_agent/data>
+mkdir -p build && cd build
+cmake ..
+make
 ```
 
-## 🔍 Code Structure (Inferred)
+Deux cibles :
+* `bibliotheque` — application en ligne de commande ;
+* `bibliotheque_cpp` — module Python importable produit dans `build/`.
 
-Based on related files, the project structure suggests key components for handling library logic and main execution:
-*   `agent/main.cpp`: Entry point of the application.
-*   `agent/library.cpp`: Core business logic for the library functions.
-*   `agent/filemanager.cpp`: Logic related to file I/O and data handling.
-*   `agent/data/`: Contains input files (`books.txt`, `users.txt`).
+## 🐍 Python (Partie 3)
+
+```bash
+python3 test_interface.py   # tests d'intégration Python <-> C++ (asserts)
+python3 gui/main.py         # interface graphique
+```
+
+La GUI charge `data/books.txt` et `data/users.txt` au démarrage (via
+`FileManager`), se sauvegarde avec le bouton « Sauvegarder » et
+automatiquement à la fermeture.
+
+## 📂 Données et usage (CLI)
+
+L'application dépend des fichiers `data/books.txt` et `data/users.txt` fournis
+dans le projet. Pour tester le code :
+
+```bash
+./bibliotheque -d <chemin_vers_agent/data>
+```
+
+## 🤖 Collaboration avec l'IA (Partie 3)
+
+* Les sessions de chat sont exportées dans `chatsLogs/*.md` et commitées.
+* Une session par composant ; nouvelle session (ou /compact) dès que le sujet
+  change pour maîtriser le contexte et les tokens.
+* `agents.md` sert de mémoire inter-session : il évolue à chaque étape.
+
+## 🔍 Structure du code
+
+* `bindings.cpp` — interface C++/Python (pybind11)
+* `gui/main.py` — interface graphique customTkinter
+* `test_interface.py` — tests d'intégration Python <-> C++
+* `main.cpp` — point d'entrée de l'application en ligne de commande
+* `library.{h,cpp}`, `book.{h,cpp}`, `user.{h,cpp}`, `filemanager.{h,cpp}` — logique métier
+* `data/` — fichiers d'entrée (`books.txt`, `users.txt`)
+
+## 📌 État du projet
+
+* CLI C++ : fonctionnelle (logique des TP précédents).
+* Module pybind11 + GUI customTkinter : terminés (Partie 3), tests d'intégration OK.
+* Correctif devcontainer : `reinstall-cmake.sh` converti en LF + `.gitattributes`.
+* `FileManager` tolérant aux fichiers de données CRLF (édition sous Windows).
+* Remise Partie 3 effectuée (commit `[REMISE] Partie 3`).
